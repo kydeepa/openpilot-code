@@ -194,6 +194,23 @@ def test_run_command_success_and_failures(make_context, workspace: Path):
     assert slow.status is ToolCallStatus.TIMEOUT
 
 
+def test_run_command_normalizes_missing_executable_error(make_context, monkeypatch):
+    monkeypatch.setattr(
+        "local_agent.tools.shell.shutil.which",
+        lambda _command: "resolved-but-missing-command",
+    )
+    registry = ToolRegistry(make_context())
+
+    result = run_tool(
+        registry,
+        "run_command",
+        {"command": "definitely-not-a-real-command-xyz"},
+    )
+
+    assert result.status is ToolCallStatus.FAILED
+    assert result.error == "Command not found: definitely-not-a-real-command-xyz"
+
+
 def test_run_command_caps_output_while_preserving_tail(make_context):
     registry = ToolRegistry(make_context(max_command_output_chars=1_000))
     result = run_tool(

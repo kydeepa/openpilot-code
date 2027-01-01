@@ -123,6 +123,11 @@ class RunCommandTool(Tool):
                 env=env,
                 shell=False,
             )
+        except FileNotFoundError:
+            return ToolResult(
+                status=ToolCallStatus.FAILED,
+                error=f"Command not found: {argv[0]}",
+            )
         except OSError as exc:
             return ToolResult(status=ToolCallStatus.FAILED, error=f"Cannot start command: {exc}")
         try:
